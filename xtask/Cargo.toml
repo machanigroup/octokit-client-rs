@@ -1,0 +1,17 @@
+# Copyright 2026 Machani Group
+# SPDX-License-Identifier: Apache-2.0
+
+# The generator's own tooling: splits the fixed description per API tag, runs
+# progenitor over each part, drops what it refuses and writes the report.
+[package]
+name = "xtask"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+progenitor = "0.17"
+openapiv3 = "2.2"
+serde_json = { version = "1", features = ["preserve_order"] }

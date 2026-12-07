@@ -1,0 +1,84 @@
+# Copyright 2026 Machani Group
+# SPDX-License-Identifier: Apache-2.0
+
+[package]
+name = "octokit-client"
+description = "A typed GitHub REST API client, generated with progenitor from GitHub's OpenAPI description."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["github", "rest", "api", "client", "openapi"]
+categories = ["api-bindings", "web-programming::http-client"]
+# Installed as a git dependency at a tag; not published to crates.io.
+publish = false
+include = ["src/**", "spec/tags/**", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[lib]
+name = "octokit_client"
+
+[workspace]
+resolver = "3"
+members = [".", "xtask"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+repository = "https://github.com/machanigroup/octokit-client-rs"
+
+[features]
+# BEGIN generated features (cargo xtask generate)
+default = ["repos", "pulls", "issues", "orgs", "teams", "users", "checks", "rate-limit", "meta"]
+# Every API module.
+full = ["actions", "activity", "agent-automations", "agent-merge", "agent-tasks", "agents", "apps", "billing", "campaigns", "checks", "code-quality", "code-scanning", "code-security", "codes-of-conduct", "codespaces", "copilot", "copilot-spaces", "credentials", "dependabot", "dependency-graph", "emojis", "gists", "git", "gitignore", "hosted-compute", "interactions", "issues", "licenses", "markdown", "meta", "migrations", "oidc", "orgs", "packages", "private-registries", "projects", "pulls", "rate-limit", "reactions", "repos", "search", "secret-scanning", "security-advisories", "teams", "users"]
+actions = []
+activity = []
+agent-automations = []
+agent-merge = []
+agent-tasks = []
+agents = []
+apps = []
+billing = []
+campaigns = []
+checks = []
+code-quality = []
+code-scanning = []
+code-security = []
+codes-of-conduct = []
+codespaces = []
+copilot = []
+copilot-spaces = []
+credentials = []
+dependabot = []
+dependency-graph = []
+emojis = []
+gists = []
+git = []
+gitignore = []
+hosted-compute = []
+interactions = []
+issues = []
+licenses = []
+markdown = []
+meta = []
+migrations = []
+oidc = []
+orgs = []
+packages = []
+private-registries = []
+projects = []
+pulls = []
+rate-limit = []
+reactions = []
+repos = []
+search = []
+secret-scanning = []
+security-advisories = []
+teams = []
+users = []
+# END generated features
+
+[dependencies]
