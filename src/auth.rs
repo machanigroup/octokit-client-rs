@@ -105,7 +105,13 @@ mod tests {
     fn every_kind_is_a_bearer_header() {
         assert_eq!(Auth::None.header_value(), None);
         assert_eq!(Auth::token("a").header_value().as_deref(), Some("Bearer a"));
-        assert_eq!(Auth::installation("b").header_value().as_deref(), Some("Bearer b"));
-        assert_eq!(Auth::AppJwt(Token::new("c")).header_value().as_deref(), Some("Bearer c"));
+        assert_eq!(
+            Auth::installation("b").header_value().as_deref(),
+            Some("Bearer b")
+        );
+        assert_eq!(
+            Auth::AppJwt(Token::new("c")).header_value().as_deref(),
+            Some("Bearer c")
+        );
     }
 }

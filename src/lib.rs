@@ -4,13 +4,13 @@
 //! A typed client for the GitHub REST API.
 //!
 //! The API is generated with [progenitor](https://github.com/oxidecomputer/progenitor)
-//! from GitHub's own OpenAPI description, pinned in `spec/github.lock`. Each
+//! from GitHub's own `OpenAPI` description, pinned in `spec/github.lock`. Each
 //! API tag (repos, pulls, issues, actions, ...) is a module behind a cargo
 //! feature of the same name, so you compile only what you use.
 //!
 //! The hand-written part is small: [`Octokit`] (base URL, auth and the
 //! headers GitHub asks for), [`pagination`] (Link headers) and
-//! [`rate_limit`] (rate-limit headers).
+//! [`throttle`] (rate-limit headers).
 //!
 //! ```no_run
 //! # async fn run() -> Result<(), Box<dyn std::error::Error>> {
@@ -31,7 +31,7 @@ pub mod app;
 mod auth;
 mod client;
 pub mod pagination;
-pub mod rate_limit;
+pub mod throttle;
 
 pub use auth::{Auth, Token};
 pub use client::{BuildError, DEFAULT_API_VERSION, DEFAULT_BASE_URL, Octokit, OctokitBuilder};

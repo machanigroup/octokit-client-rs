@@ -93,6 +93,17 @@ def binary_200: {"200": {"description": "The downloaded file, after following th
 | walk(if type == "object" and has("example")
           and (.example == null or ((.example | type) == "object" and (.example | has("$ref"))))
        then del(.example) else . end)
+# GitHub's own response examples, and its responses, leave out some fields
+# the description lists as required but nullable. A missing required field
+# fails the whole response, so a required field that may be null is read as
+# optional: absent and null both become None.
+| .components.schemas as $schemas
+| def nullable_prop: (.nullable == true)
+    or ((."$ref" // "") | startswith("#/components/schemas/")
+        and ($schemas[ltrimstr("#/components/schemas/")].nullable == true));
+  walk(if type == "object" and (.required | type) == "array" and (.properties | type) == "object"
+       then .properties as $p | .required |= map(select(($p[.] // {}) | nullable_prop | not))
+       else . end)
 # Error responses are not typed: progenitor hands them back as
 # Error::UnexpectedResponse with the raw response, the same for every call.
 # Examples are documentation only and are most of the file's size.

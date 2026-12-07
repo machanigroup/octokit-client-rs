@@ -25,11 +25,21 @@ use std::process::ExitCode;
 use progenitor::{GenerationSettings, Generator, InterfaceStyle, TagStyle};
 use serde_json::{Map, Value, json};
 
-const METHODS: [&str; 8] = ["get", "put", "post", "delete", "patch", "head", "options", "trace"];
+const METHODS: [&str; 8] = [
+    "get", "put", "post", "delete", "patch", "head", "options", "trace",
+];
 
 /// The tags compiled by default (keep in step with the README).
 const DEFAULT_TAGS: [&str; 9] = [
-    "repos", "pulls", "issues", "orgs", "teams", "users", "checks", "rate-limit", "meta",
+    "repos",
+    "pulls",
+    "issues",
+    "orgs",
+    "teams",
+    "users",
+    "checks",
+    "rate-limit",
+    "meta",
 ];
 
 #[derive(Clone)]
@@ -70,11 +80,20 @@ fn root() -> PathBuf {
 
 fn generate(fixed: &Path) -> Result<(), String> {
     let text = std::fs::read_to_string(fixed).map_err(|e| format!("{}: {e}", fixed.display()))?;
-    let doc: Value = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", fixed.display()))?;
+    let doc: Value =
+        serde_json::from_str(&text).map_err(|e| format!("{}: {e}", fixed.display()))?;
 
     let mut dropped: Vec<Dropped> = Vec::new();
-    for d in doc.get("x-octokit-dropped").and_then(Value::as_array).into_iter().flatten() {
-        dropped.push(Dropped { op: op_from(d), reason: str_of(d, "reason") });
+    for d in doc
+        .get("x-octokit-dropped")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        dropped.push(Dropped {
+            op: op_from(d),
+            reason: str_of(d, "reason"),
+        });
     }
     let narrowed: Vec<Value> = doc
         .get("x-octokit-narrowed")
@@ -134,7 +153,10 @@ fn generate(fixed: &Path) -> Result<(), String> {
 }
 
 fn str_of(v: &Value, key: &str) -> String {
-    v.get(key).and_then(Value::as_str).unwrap_or_default().to_string()
+    v.get(key)
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string()
 }
 
 fn op_from(v: &Value) -> Op {
@@ -157,7 +179,10 @@ fn settle(doc: &Value, ops: &[Op]) -> (Vec<Op>, Vec<Dropped>) {
     for op in ops {
         match try_generate(&part_of(doc, std::slice::from_ref(op))) {
             Ok(()) => alone.push(op.clone()),
-            Err(reason) => refused.push(Dropped { op: op.clone(), reason }),
+            Err(reason) => refused.push(Dropped {
+                op: op.clone(),
+                reason,
+            }),
         }
     }
     if try_generate(&part_of(doc, &alone)).is_ok() {
@@ -168,7 +193,10 @@ fn settle(doc: &Value, ops: &[Op]) -> (Vec<Op>, Vec<Dropped>) {
         kept.push(op.clone());
         if let Err(e) = try_generate(&part_of(doc, &kept)) {
             kept.pop();
-            refused.push(Dropped { op, reason: format!("Conflicts with another operation in its module: {e}") });
+            refused.push(Dropped {
+                op,
+                reason: format!("Conflicts with another operation in its module: {e}"),
+            });
         }
     }
     (kept, refused)
@@ -176,7 +204,8 @@ fn settle(doc: &Value, ops: &[Op]) -> (Vec<Op>, Vec<Dropped>) {
 
 fn settings() -> GenerationSettings {
     let mut s = GenerationSettings::new();
-    s.with_interface(InterfaceStyle::Builder).with_tag(TagStyle::Merged);
+    s.with_interface(InterfaceStyle::Builder)
+        .with_tag(TagStyle::Merged);
     s
 }
 
@@ -203,7 +232,11 @@ fn try_generate(part: &Value) -> Result<(), String> {
 
 fn one_line(s: &str) -> String {
     let s = s.split_whitespace().collect::<Vec<_>>().join(" ");
-    if s.chars().count() > 300 { format!("{}...", s.chars().take(300).collect::<String>()) } else { s }
+    if s.chars().count() > 300 {
+        format!("{}...", s.chars().take(300).collect::<String>())
+    } else {
+        s
+    }
 }
 
 /// The OpenAPI document for some operations: their paths, and only the
@@ -236,7 +269,9 @@ fn part_of(doc: &Value, ops: &[Op]) -> Value {
     }
     let mut components = Map::new();
     for (kind, name) in &seen {
-        let target = components.entry(kind.clone()).or_insert_with(|| Value::Object(Map::new()));
+        let target = components
+            .entry(kind.clone())
+            .or_insert_with(|| Value::Object(Map::new()));
         if let Value::Object(m) = target {
             m.insert(name.clone(), doc["components"][kind][name].clone());
         }
@@ -271,12 +306,24 @@ fn module(tag: &str) -> String {
 }
 
 fn first_sentence(s: &str) -> String {
-    let s = s.split_whitespace().collect::<Vec<_>>().join(" ").replace(['[', ']'], "");
-    let s = s.split(". ").next().unwrap_or_default().trim_end_matches('.').to_string();
+    let s = s
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .replace(['[', ']'], "");
+    let s = s
+        .split(". ")
+        .next()
+        .unwrap_or_default()
+        .trim_end_matches('.')
+        .to_string();
     if s.is_empty() { s } else { format!("{s}.") }
 }
 
-fn write_api_rs(kept: &BTreeMap<String, Vec<Op>>, docs: &BTreeMap<String, String>) -> Result<(), String> {
+fn write_api_rs(
+    kept: &BTreeMap<String, Vec<Op>>,
+    docs: &BTreeMap<String, String>,
+) -> Result<(), String> {
     let mut s = String::from(
         "// Copyright 2026 Machani Group\n// SPDX-License-Identifier: Apache-2.0\n\n\
          //! The generated API, one module per GitHub API tag, each behind the\n\
@@ -315,7 +362,10 @@ fn write_api_rs(kept: &BTreeMap<String, Vec<Op>>, docs: &BTreeMap<String, String
 fn replace_block(path: &Path, begin: &str, end: &str, body: &str) -> Result<(), String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let (Some(a), Some(b)) = (text.find(begin), text.find(end)) else {
-        return Err(format!("{}: markers {begin:?} and {end:?} not found", path.display()));
+        return Err(format!(
+            "{}: markers {begin:?} and {end:?} not found",
+            path.display()
+        ));
     };
     let head = &text[..a + begin.len()];
     let tail = &text[b..];
@@ -323,8 +373,11 @@ fn replace_block(path: &Path, begin: &str, end: &str, body: &str) -> Result<(), 
 }
 
 fn write_features(kept: &BTreeMap<String, Vec<Op>>) -> Result<(), String> {
-    let defaults: Vec<String> =
-        DEFAULT_TAGS.iter().filter(|t| kept.contains_key(**t)).map(|t| format!("\"{t}\"")).collect();
+    let defaults: Vec<String> = DEFAULT_TAGS
+        .iter()
+        .filter(|t| kept.contains_key(**t))
+        .map(|t| format!("\"{t}\""))
+        .collect();
     let all: Vec<String> = kept.keys().map(|t| format!("\"{t}\"")).collect();
     let mut s = format!("default = [{}]\n", defaults.join(", "));
     let _ = writeln!(s, "# Every API module.\nfull = [{}]", all.join(", "));
@@ -374,7 +427,9 @@ fn write_report(
     let total: usize = per_tag.values().map(|v| v.0).sum();
     let generated: usize = per_tag.values().map(|v| v.1).sum();
 
-    let mut s = String::from("<!-- Written by `cargo xtask generate`. Do not edit by hand. -->\n\n# Coverage\n\n");
+    let mut s = String::from(
+        "<!-- Written by `cargo xtask generate`. Do not edit by hand. -->\n\n# Coverage\n\n",
+    );
     let _ = writeln!(
         s,
         "{generated} of {total} operations in the pinned description are generated ({:.1}%). \
@@ -388,7 +443,11 @@ fn write_report(
     for (tag, (n, k)) in &per_tag {
         let _ = writeln!(s, "| `{tag}` | {n} | {k} | {} |", n - k);
     }
-    let _ = writeln!(s, "| **Total** | **{total}** | **{generated}** | **{}** |\n", total - generated);
+    let _ = writeln!(
+        s,
+        "| **Total** | **{total}** | **{generated}** | **{}** |\n",
+        total - generated
+    );
 
     s.push_str("## Dropped operations\n\n");
     if dropped.is_empty() {
@@ -418,14 +477,29 @@ fn write_report(
          | Operation | Kept | Not typed |\n|---|---|---|\n",
     );
     for n in narrowed {
-        let other: Vec<String> =
-            n["other"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect();
-        let _ = writeln!(s, "| `{}` | {} | {} |", str_of(n, "operationId"), str_of(n, "kept"), other.join(", "));
+        let other: Vec<String> = n["other"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(String::from)
+            .collect();
+        let _ = writeln!(
+            s,
+            "| `{}` | {} | {} |",
+            str_of(n, "operationId"),
+            str_of(n, "kept"),
+            other.join(", ")
+        );
     }
     std::fs::write(root().join("spec/dropped.md"), s).map_err(|e| e.to_string())
 }
 
 #[allow(clippy::cast_precision_loss)]
 fn pct(a: usize, b: usize) -> f64 {
-    if b == 0 { 0.0 } else { a as f64 * 100.0 / b as f64 }
+    if b == 0 {
+        0.0
+    } else {
+        a as f64 * 100.0 / b as f64
+    }
 }

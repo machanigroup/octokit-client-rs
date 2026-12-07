@@ -44,7 +44,9 @@ impl std::fmt::Display for BuildError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidHeader(name) => write!(f, "the {name} is not a valid HTTP header value"),
-            Self::InvalidBaseUrl(url) => write!(f, "base URL {url:?} is not an absolute http(s) URL"),
+            Self::InvalidBaseUrl(url) => {
+                write!(f, "base URL {url:?} is not an absolute http(s) URL")
+            }
             Self::Http(e) => write!(f, "could not build the HTTP client: {e}"),
         }
     }
@@ -120,17 +122,23 @@ impl OctokitBuilder {
             return Err(BuildError::InvalidBaseUrl(base_url));
         }
         let mut headers = HeaderMap::new();
-        headers.insert(ACCEPT, HeaderValue::from_static("application/vnd.github+json"));
+        headers.insert(
+            ACCEPT,
+            HeaderValue::from_static("application/vnd.github+json"),
+        );
         headers.insert(
             USER_AGENT,
-            HeaderValue::from_str(&self.user_agent).map_err(|_| BuildError::InvalidHeader("user agent"))?,
+            HeaderValue::from_str(&self.user_agent)
+                .map_err(|_| BuildError::InvalidHeader("user agent"))?,
         );
         headers.insert(
             "x-github-api-version",
-            HeaderValue::from_str(&self.api_version).map_err(|_| BuildError::InvalidHeader("API version"))?,
+            HeaderValue::from_str(&self.api_version)
+                .map_err(|_| BuildError::InvalidHeader("API version"))?,
         );
         if let Some(value) = self.auth.header_value() {
-            let mut value = HeaderValue::from_str(&value).map_err(|_| BuildError::InvalidHeader("token"))?;
+            let mut value =
+                HeaderValue::from_str(&value).map_err(|_| BuildError::InvalidHeader("token"))?;
             value.set_sensitive(true);
             headers.insert(AUTHORIZATION, value);
         }
@@ -138,7 +146,10 @@ impl OctokitBuilder {
         if let Some(t) = self.timeout {
             http = http.timeout(t).connect_timeout(t);
         }
-        Ok(Octokit { base_url, http: http.build().map_err(BuildError::Http)? })
+        Ok(Octokit {
+            base_url,
+            http: http.build().map_err(BuildError::Http)?,
+        })
     }
 }
 
@@ -156,7 +167,10 @@ impl Octokit {
     /// Wraps a `reqwest::Client` you configured yourself. It must send the
     /// headers you need (`User-Agent`, `Authorization`); nothing is added.
     pub fn from_reqwest(base_url: impl Into<String>, http: reqwest::Client) -> Self {
-        Self { base_url: base_url.into().trim_end_matches('/').to_string(), http }
+        Self {
+            base_url: base_url.into().trim_end_matches('/').to_string(),
+            http,
+        }
     }
 
     /// The API root requests go to, without a trailing slash.
@@ -178,9 +192,17 @@ mod tests {
 
     #[test]
     fn trims_the_base_url_and_refuses_a_relative_one() {
-        let gh = Octokit::builder().base_url("https://ghe.example.test/api/v3/").build();
-        assert_eq!(gh.map(|g| g.base_url().to_string()).ok().as_deref(), Some("https://ghe.example.test/api/v3"));
-        assert!(matches!(Octokit::builder().base_url("api.github.com").build(), Err(BuildError::InvalidBaseUrl(_))));
+        let gh = Octokit::builder()
+            .base_url("https://ghe.example.test/api/v3/")
+            .build();
+        assert_eq!(
+            gh.map(|g| g.base_url().to_string()).ok().as_deref(),
+            Some("https://ghe.example.test/api/v3")
+        );
+        assert!(matches!(
+            Octokit::builder().base_url("api.github.com").build(),
+            Err(BuildError::InvalidBaseUrl(_))
+        ));
     }
 
     #[test]

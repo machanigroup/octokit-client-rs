@@ -1,0 +1,59 @@
+# Copyright 2026 Machani Group
+# SPDX-License-Identifier: Apache-2.0
+
+# Licences and advisories across the whole resolved graph.
+
+[advisories]
+yanked = "deny"
+unmaintained = "workspace"
+# Accepted, each with why. Revisit when the crate above it moves on.
+ignore = [
+    # chrono is unmaintained (2026). progenitor-generated types use it for
+    # timestamps. No vulnerability, only maintenance status.
+    { id = "RUSTSEC-2026-0543", reason = "chrono, via progenitor-generated types; unmaintained, not vulnerable" },
+]
+
+# cargo-deny spells it `licenses`; its schema is not ours to choose.
+[licenses]
+version = 2
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.93
+unused-allowed-license = "allow"
+
+# Exceptions are per crate, never a licence added above: each is one
+# dependency someone read.
+exceptions = [
+    # MPL-2.0 is file-level copyleft: it binds changes to progenitor's own
+    # files, which we neither modify nor vendor. progenitor generates the
+    # client at build time; progenitor-client is the runtime it calls.
+    { crate = "progenitor", allow = ["MPL-2.0"] },
+    { crate = "progenitor-macro", allow = ["MPL-2.0"] },
+    { crate = "progenitor-impl", allow = ["MPL-2.0"] },
+    { crate = "progenitor-client", allow = ["MPL-2.0"] },
+    # Beneath progenitor's generator (build time only): the same reasoning.
+    { crate = "version-ranges", allow = ["MPL-2.0"] },
+    # MIT-0 is MIT without the attribution clause: more permissive than MIT.
+    # Beneath progenitor's schema handling (fluent-uri), build time only.
+    { crate = "borrow-or-share", allow = ["MIT-0"] },
+    # CDLA-Permissive-2.0: Mozilla's root certificates, embedded as data.
+    { crate = "webpki-roots", allow = ["CDLA-Permissive-2.0"] },
+    { crate = "webpki-root-certs", allow = ["CDLA-Permissive-2.0"] },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
