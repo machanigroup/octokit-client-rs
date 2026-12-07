@@ -1,0 +1,4 @@
+/target
+.DS_Store
+# The downloaded and fixed descriptions (just regenerate); only spec/tags is kept.
+/spec/download/

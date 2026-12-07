@@ -1,0 +1,121 @@
+# Copyright 2026 Machani Group
+# SPDX-License-Identifier: Apache-2.0
+
+[package]
+name = "octokit-client"
+description = "A typed GitHub REST API client, generated with progenitor from GitHub's OpenAPI description."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["github", "rest", "api", "client", "openapi"]
+categories = ["api-bindings", "web-programming::http-client"]
+# Installed as a git dependency at a tag; not published to crates.io.
+publish = false
+include = ["src/**", "spec/tags/**", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[lib]
+name = "octokit_client"
+
+[workspace]
+resolver = "3"
+members = [".", "xtask"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+repository = "https://github.com/machanigroup/octokit-client-rs"
+
+[features]
+# BEGIN generated features (cargo xtask generate)
+default = ["repos", "pulls", "issues", "orgs", "teams", "users", "checks", "rate-limit", "meta"]
+# Every API module.
+full = ["actions", "activity", "agent-automations", "agent-merge", "agent-tasks", "agents", "apps", "billing", "campaigns", "checks", "code-quality", "code-scanning", "code-security", "codes-of-conduct", "codespaces", "copilot", "copilot-spaces", "credentials", "dependabot", "dependency-graph", "emojis", "gists", "git", "gitignore", "hosted-compute", "interactions", "issues", "licenses", "markdown", "meta", "migrations", "oidc", "orgs", "packages", "private-registries", "projects", "pulls", "rate-limit", "reactions", "repos", "search", "secret-scanning", "security-advisories", "teams", "users"]
+actions = []
+activity = []
+agent-automations = []
+agent-merge = []
+agent-tasks = []
+agents = []
+apps = []
+billing = []
+campaigns = []
+checks = []
+code-quality = []
+code-scanning = []
+code-security = []
+codes-of-conduct = []
+codespaces = []
+copilot = []
+copilot-spaces = []
+credentials = []
+dependabot = []
+dependency-graph = []
+emojis = []
+gists = []
+git = []
+gitignore = []
+hosted-compute = []
+interactions = []
+issues = []
+licenses = []
+markdown = []
+meta = []
+migrations = []
+oidc = []
+orgs = []
+packages = []
+private-registries = []
+projects = []
+pulls = []
+rate-limit = []
+reactions = []
+repos = []
+search = []
+secret-scanning = []
+security-advisories = []
+teams = []
+users = []
+# END generated features
+# GitHub App JWTs and installation tokens (src/app.rs).
+app-auth = ["dep:jsonwebtoken"]
+
+[dependencies]
+# The generator (a proc macro, build time only) and its runtime. Both are
+# MPL-2.0: file-level copyleft, an accepted per-crate exception in deny.toml.
+progenitor = "0.17"
+progenitor-client = "0.17"
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "stream", "rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["time"] }
+# What the generated code names.
+regress = "0.12"
+chrono = { version = "0.4", default-features = false, features = ["serde", "std"] }
+bytes = "1"
+futures-core = "0.3"
+jsonwebtoken = { version = "10", optional = true, default-features = false, features = ["use_pem", "rust_crypto"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+wiremock = "0.6"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+
+[package.metadata.docs.rs]
+all-features = true
